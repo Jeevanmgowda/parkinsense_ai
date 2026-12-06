@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#07110f"><title>ParkSense — Entry Display</title>
+  <link rel="stylesheet" href="/static/css/display.css">
+</head>
+<body>
+  <main class="display-shell">
+    <header class="display-header"><div class="display-brand"><span class="brand-box">P</span><div><strong>PARKSENSE</strong><small>SMART PARKING GUIDANCE</small></div></div><div class="display-clock" id="display-clock">--:--</div></header>
+    <section class="availability-hero"><div class="hero-label">AVAILABLE PARKING SPACES</div><div class="availability-count"><span id="available-count">—</span><small id="total-count">/ — TOTAL</small></div><div id="availability-state" class="availability-state">CONNECTING TO PARKING SYSTEM</div></section>
+    <section class="display-slots"><div class="display-section-title"><span>SPACE STATUS</span><span id="updated-label">WAITING FOR DATA</span></div><div id="display-slot-grid" class="display-slot-grid"><div class="display-placeholder">Waiting for camera classification…</div></div></section>
+    <footer class="display-footer"><span><i class="display-dot"></i> LIVE AVAILABILITY</span><span>PLEASE FOLLOW ON-SITE SIGNS AND STAFF INSTRUCTIONS</span></footer>
+  </main>
+  <script src="/static/js/display.js" defer></script>
+</body>
+</html>

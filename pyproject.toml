@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "parksense-ai"
+version = "2.0.0"
+description = "Hardware-free parking intelligence and AI/ML platform"
+requires-python = ">=3.10"
+dependencies = []
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["backend*"]
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+markers = ["model: requires real pretrained detector weights", "audio_engine: requires an installed TTS engine", "gpu: requires CUDA", "e2e: browser end-to-end tests", "slow: longer-running tests"]
+[tool.ruff]
+line-length = 110
+target-version = "py310"

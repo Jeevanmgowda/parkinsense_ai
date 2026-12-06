@@ -1,0 +1,3 @@
+# Optional only. Install after environment and model licence review.
+# Ultralytics is AGPL-3.0; review project-wide compliance or commercial licensing first.
+ultralytics>=8.3,<9

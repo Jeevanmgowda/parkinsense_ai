@@ -1,0 +1,12 @@
+ParkSense MetaPKLot Occupancy Classifier Runtime Patch
+
+Patch files are stored relative to the ParkSense project root.
+
+Verified in a clean extracted project copy:
+- Python compile checks: PASS
+- JavaScript syntax check: PASS
+- Project pytest suite: 34 passed
+- End-to-end API activation + settings persistence + MP4 worker processing: PASS
+- Observed worker mode: ml_slot_classifier
+
+Apply instructions: docs/ML_SLOT_OCCUPANCY_INTEGRATION.md

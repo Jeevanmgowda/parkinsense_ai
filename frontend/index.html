@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#111827"><title>ParkSense AI</title>
+  <link rel="stylesheet" href="/assets/app.css">
+</head>
+<body>
+  <div id="auth-shell" class="auth-shell hidden"></div>
+  <div id="app-shell" class="shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><div class="brand-mark">P</div><div><strong>ParkSense AI</strong><small>Parking intelligence</small></div></div>
+      <div class="sidebar-label">OPERATE</div>
+      <nav id="navigation" class="navigation"></nav>
+      <div class="sidebar-footer"><span class="dot online"></span><span id="connection-label">Local engine</span><button class="icon-button" id="logout-button" title="Sign out">↗</button></div>
+    </aside>
+    <main class="main-area">
+      <header class="topbar"><div><div class="eyebrow">INTELLIGENT MOBILITY PLATFORM</div><h1 id="page-title">Overview</h1></div><div class="top-actions"><span class="pill" id="mode-pill">READY</span><span class="pill" id="active-lot-pill">Main Lot</span><span class="avatar" id="user-avatar">A</span><span id="user-label">Administrator</span></div></header>
+      <section id="page-content" class="page-content"></section>
+      <footer class="footer">ParkSense AI <span>·</span> Local-first processing <span>·</span> <span id="footer-version">v2.0.0</span></footer>
+    </main>
+  </div>
+  <div id="toast-region" class="toast-region" aria-live="polite"></div>
+  <script src="/assets/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+# Example systemd unit. Adjust User and paths for the target Linux machine.
+[Unit]
+Description=ParkSense AI local parking intelligence server
+After=network.target
+
+[Service]
+Type=simple
+User=parksense
+Group=parksense
+WorkingDirectory=/opt/parksense-ai
+Environment=PARKSENSE_ROOT=/opt/parksense-ai
+Environment=PARKSENSE_HOST=127.0.0.1
+Environment=PARKSENSE_PORT=8000
+ExecStart=/opt/parksense-ai/run.sh
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/parksense-ai/data
+UMask=0027
+
+[Install]
+WantedBy=multi-user.target

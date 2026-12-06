@@ -1,0 +1,18 @@
+{
+  "camera": {
+    "mode": "demo",
+    "device_index": 0,
+    "video_name": ""
+  },
+  "vision": {
+    "pixel_delta_threshold": 28,
+    "occupancy_ratio_threshold": 0.10,
+    "consecutive_frames": 3,
+    "detection_interval_seconds": 0.2
+  },
+  "emissions": {
+    "idle_fuel_litres_per_hour": 0.8,
+    "co2_kg_per_litre": 2.31,
+    "avoided_search_seconds_per_vacancy": 180
+  }
+}

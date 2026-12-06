@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101820"><title>ParkSense — Slot Calibration</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body class="calibration-body">
+  <div class="calibration-shell">
+    <header class="calibration-header"><a class="brand" href="/"><span class="brand-mark">P</span><span>ParkSense<small>SMART PARKING SYSTEM</small></span></a><a class="btn btn-subtle" href="/">← Back to overview</a></header>
+    <main class="calibration-main">
+      <div class="eyebrow">SETUP / COMPUTER VISION</div><h1>Parking slot calibration</h1><p class="calibration-intro">Draw a polygon around each parking bay in the camera frame. The system uses these regions to compare each bay against an empty-lot reference image.</p>
+      <div class="calibration-grid">
+        <section class="panel calibration-canvas-panel">
+          <div class="panel-heading"><div><div class="eyebrow">CAMERA FRAME</div><h3>Define parking boundaries</h3></div><span id="frame-status" class="subtle-tag">Loading frame…</span></div>
+          <div id="calibration-stage" class="calibration-stage"><img id="calibration-image" alt="Current raw camera frame"><canvas id="calibration-canvas"></canvas><div id="calibration-empty" class="calibration-empty">Start a video source from the overview first.</div></div>
+          <div class="calibration-tools"><div class="tool-field"><label for="slot-id">New slot ID</label><input id="slot-id" value="A1" maxlength="12"></div><button id="finish-slot" class="btn btn-primary">Finish polygon</button><button id="undo-point" class="btn btn-subtle">Undo point</button><button id="clear-current" class="btn btn-subtle">Clear current</button><button id="refresh-frame" class="btn btn-subtle">Refresh frame</button></div>
+          <p class="hint-text">Click at least three points to outline a bay. Finish polygon to add it. Repeat for every space. Click a saved polygon in the list to remove it.</p>
+        </section>
+        <aside class="panel calibration-side-panel"><div class="panel-heading"><div><div class="eyebrow">CALIBRATION SET</div><h3>Defined parking bays</h3></div><span id="slot-total-tag" class="subtle-tag">0 slots</span></div><div id="calibration-list" class="calibration-list"><div class="placeholder-line">No slots loaded.</div></div><button id="save-calibration" class="btn btn-primary full-width">Save calibration</button><div class="reference-box"><div class="reference-icon">◎</div><strong>Capture an empty-lot reference</strong><p>Ensure every calibrated bay is empty, then capture a reference frame. This is required for pixel-difference occupancy detection.</p><button id="capture-reference" class="btn btn-subtle full-width">Capture empty reference</button><span id="reference-status" class="muted-small">No new reference captured in this session.</span></div><div id="calibration-message" class="inline-message" role="status"></div></aside>
+      </div>
+      <div class="calibration-warning"><strong>Calibration note:</strong> Keep the camera fixed after calibration. Capture the reference when the bays are empty and lighting is reasonably stable. Shadows, rain, camera motion, and major illumination changes can affect classical pixel-difference detection.</div>
+    </main>
+  </div>
+  <script src="/static/js/calibration.js" defer></script>
+</body>
+</html>

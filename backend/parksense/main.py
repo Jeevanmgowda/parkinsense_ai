@@ -514,7 +514,7 @@ def create_app(root_dir: Path|str|None=None, start_demo: bool=False):
     def export_dataset(dataset_id:str,user:User=Depends(role('trainer')),db:Session=Depends(get_db)):
         d=db.scalar(select(Dataset).where(Dataset.public_id==dataset_id))
         if not d:raise HTTPException(404,'Dataset not found')
-        path,classes=export_yolo(db,d.id);shutil.make_archive(str(path),'zip',path);return FileResponse(str(path)+'.zip',filename=f'{d.name}_yolo.zip')
+        path,classes=export_yolo(db,d.id);shutil.make_archive(str(path),'zip',path);return FileResponse(str(path)+'.zip',filename=f'{d.name}_yolo.zip',media_type='application/zip')
 
     # Training and model registry. Toy slot classifier is genuine sklearn training on labelled synthetic patches.
     @app.post('/api/v1/training/runs')

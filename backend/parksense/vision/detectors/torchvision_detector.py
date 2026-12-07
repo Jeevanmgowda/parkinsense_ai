@@ -10,18 +10,17 @@ class TorchvisionSSDDetector(DetectorAdapter):
     def __init__(self): self.model=None; self.device='cpu'; self.torch=None; self.loaded=False; self.weights_source=None
     def load(self, weights_path: str|None=None, device='cpu'):
         try:
+            path=Path(weights_path).expanduser() if weights_path else None
+            if not path or not path.exists():
+                raise FileNotFoundError('No local COCO-compatible SSDLite checkpoint configured. Run scripts/fetch_pretrained.py --backend torchvision after reviewing its licence/size.')
             import torch
             from torchvision.models.detection import ssdlite320_mobilenet_v3_large
             self.torch=torch; self.device=device
             if device.startswith('cuda') and not torch.cuda.is_available(): raise RuntimeError('CUDA unavailable')
             self.model=ssdlite320_mobilenet_v3_large(weights=None,weights_backbone=None)
-            path=Path(weights_path).expanduser() if weights_path else None
-            if path and path.exists():
-                obj=torch.load(path,map_location=device,weights_only=False)
-                state=obj.get('model_state_dict',obj) if isinstance(obj,dict) else obj
-                self.model.load_state_dict(state,strict=True); self.weights_source=str(path)
-            else:
-                raise FileNotFoundError('No local COCO-compatible SSDLite checkpoint configured. Run scripts/fetch_pretrained.py --backend torchvision after reviewing its licence/size.')
+            obj=torch.load(path,map_location=device,weights_only=False)
+            state=obj.get('model_state_dict',obj) if isinstance(obj,dict) else obj
+            self.model.load_state_dict(state,strict=True); self.weights_source=str(path)
             self.model.to(device).eval(); self.loaded=True
         except Exception as exc:
             self.model=None; self.loaded=False

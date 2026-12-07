@@ -4,7 +4,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 import cv2
 from sqlalchemy import select
-from ..core.config import data_root, load_config, project_root
+from ..core.config import data_root, project_root
+from ..services import settings_service
 from ..db.models import Job, VideoFile, ParkingLot, ParkingZone, ParkingSlot, OccupancyEvent, ParkingSession, AudioEvent
 from ..vision.detectors import build_detector
 from ..vision.tracking.tracker import MultiObjectTracker
@@ -39,7 +40,7 @@ def process_video_job(SessionFactory, job_public_id: str):
             for s in z.slots:
                 slots.append({'id':s.public_id,'name':s.name,'polygon':json.loads(s.polygon_json),'active':s.active});slot_rows.append(s)
         if not slots: raise RuntimeError('No calibrated parking slots exist. Add slots in Parking Zones or Calibration first.')
-        cfg=load_config()
+        cfg=settings_service.get(db)
         det=None
         ml_occ=None
         detector_error=None

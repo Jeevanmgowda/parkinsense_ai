@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import sys
 import threading
 import time
 from pathlib import Path
@@ -10,7 +11,8 @@ import cv2
 import numpy as np
 from sqlalchemy import select
 
-from .core.config import data_root, load_config
+from .core.config import data_root
+from .services import settings_service
 from .db.models import OccupancyEvent, ParkingLot, ParkingSlot, ParkingZone, AudioEvent
 from .vision.detectors import build_detector
 from .vision.tracking.tracker import MultiObjectTracker
@@ -96,13 +98,21 @@ class LiveCameraController:
                 if not slots:
                     raise RuntimeError("Calibrate at least one parking slot before starting live camera integration")
                 lot_pk = lot.id
-            cap = cv2.VideoCapture(device_index)
+            if sys.platform.startswith("win"):
+                cap = cv2.VideoCapture(device_index, cv2.CAP_DSHOW)
+                if not cap.isOpened():
+                    cap.release(); cap = cv2.VideoCapture(device_index, cv2.CAP_MSMF)
+                if not cap.isOpened():
+                    cap.release(); cap = cv2.VideoCapture(device_index)
+            else:
+                cap = cv2.VideoCapture(device_index)
+                if not cap.isOpened():
+                    cap.release(); cap = cv2.VideoCapture(device_index, cv2.CAP_V4L2)
             if not cap.isOpened():
-                cap.release(); cap = cv2.VideoCapture(device_index, cv2.CAP_V4L2)
-            if not cap.isOpened():
-                raise RuntimeError(f"Could not open /dev/video{device_index}. Check webcam permissions and that another application is not using it.")
+                raise RuntimeError(f"Could not open camera device {device_index}. Check webcam permissions and that another application is not using it.")
             cap.set(cv2.CAP_PROP_FRAME_WIDTH, 1280); cap.set(cv2.CAP_PROP_FRAME_HEIGHT, 720)
-            cfg = load_config()
+            with self.SessionFactory() as db:
+                cfg = settings_service.get(db)
             detector = None
             low_trust = False
             mode = "deep_learning"

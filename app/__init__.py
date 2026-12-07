@@ -1,1 +1,0 @@
-"""ParkSense parking availability application."""

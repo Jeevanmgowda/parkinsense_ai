@@ -1,19 +1,8 @@
 from __future__ import annotations
-import json, os
-from pathlib import Path
+import json
 from typing import Any
 
-PACKAGE_ROOT = Path(__file__).resolve().parents[3]
-
-def project_root() -> Path:
-    return Path(os.environ.get('PARKSENSE_ROOT', str(PACKAGE_ROOT))).resolve()
-
-def data_root() -> Path:
-    return Path(os.environ.get('PARKSENSE_DATA_DIR', str(project_root() / 'data'))).resolve()
-
-def ensure_data_dirs() -> None:
-    for name in ('videos','images','datasets','models','audio','outputs','sim','logs','thumbnails','frames'):
-        (data_root()/name).mkdir(parents=True, exist_ok=True)
+from .paths import PACKAGE_ROOT, data_root, ensure_data_dirs, project_root
 
 def defaults() -> dict[str, Any]:
     return {
@@ -31,7 +20,7 @@ def defaults() -> dict[str, Any]:
 def load_config() -> dict[str, Any]:
     p = project_root()/ 'config'/'settings.json'
     try:
-        raw=json.loads(p.read_text())
+        raw=json.loads(p.read_text(encoding='utf-8'))
     except Exception:
         raw={}
     d=defaults()

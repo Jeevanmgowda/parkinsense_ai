@@ -1,8 +1,11 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 import uuid
-from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Index, Integer, JSON, String, Text, UniqueConstraint
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+
+JSONType = JSON().with_variant(JSONB(), "postgresql")
 
 def now_utc(): return datetime.now(timezone.utc)
 def uid(): return str(uuid.uuid4())
@@ -273,3 +276,61 @@ class LegacyImport(Base):
     source_path: Mapped[str]=mapped_column(String(500))
     report_json: Mapped[str]=mapped_column(Text)
     imported_at: Mapped[datetime]=mapped_column(DateTime(timezone=True),default=now_utc)
+
+
+class OccupancySnapshot(Base):
+    __tablename__ = 'occupancy_snapshots'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(36), default=uid, unique=True)
+    lot_id: Mapped[int] = mapped_column(ForeignKey('parking_lots.id', ondelete='CASCADE'), index=True)
+    free: Mapped[int] = mapped_column(Integer)
+    total: Mapped[int] = mapped_column(Integer)
+    occupancy_pct: Mapped[float] = mapped_column(Float)
+    source: Mapped[str] = mapped_column(String(40), default='video')
+    data_origin: Mapped[str] = mapped_column(String(30), default='uploaded_video')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, index=True)
+
+
+class EmissionSaving(Base):
+    __tablename__ = 'emission_savings'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(36), default=uid, unique=True)
+    lot_id: Mapped[int] = mapped_column(ForeignKey('parking_lots.id', ondelete='CASCADE'), index=True)
+    slot_id: Mapped[int | None] = mapped_column(ForeignKey('parking_slots.id', ondelete='SET NULL'), nullable=True, index=True)
+    search_seconds_unguided: Mapped[float] = mapped_column(Float)
+    search_seconds_guided: Mapped[float] = mapped_column(Float)
+    fuel_litres_saved: Mapped[float] = mapped_column(Float)
+    co2_kg_saved: Mapped[float] = mapped_column(Float)
+    data_origin: Mapped[str] = mapped_column(String(30), default='uploaded_video')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, index=True)
+
+
+class ScenarioRun(Base):
+    __tablename__ = 'scenario_runs'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(36), default=uid, unique=True)
+    lot_id: Mapped[int | None] = mapped_column(ForeignKey('parking_lots.id', ondelete='SET NULL'), nullable=True, index=True)
+    name: Mapped[str] = mapped_column(String(160), default='Scenario')
+    params_json: Mapped[dict] = mapped_column(JSONType, default=dict)
+    guided_json: Mapped[dict] = mapped_column(JSONType, default=dict)
+    unguided_json: Mapped[dict] = mapped_column(JSONType, default=dict)
+    savings_json: Mapped[dict] = mapped_column(JSONType, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, index=True)
+
+
+class Alert(Base):
+    __tablename__ = 'alerts'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[str] = mapped_column(String(36), default=uid, unique=True)
+    lot_id: Mapped[int | None] = mapped_column(ForeignKey('parking_lots.id', ondelete='CASCADE'), nullable=True, index=True)
+    level: Mapped[str] = mapped_column(String(20), default='info')
+    category: Mapped[str] = mapped_column(String(40), default='system')
+    message: Mapped[str] = mapped_column(Text)
+    acknowledged: Mapped[bool] = mapped_column(Boolean, default=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=now_utc, index=True)
+
+
+Index('ix_occupancy_events_lot_timestamp', 'occupancy_events.lot_id', 'occupancy_events.timestamp')
+Index('ix_occupancy_events_slot_timestamp', 'occupancy_events.slot_id', 'occupancy_events.timestamp')
+Index('ix_occupancy_snapshots_lot_created', 'occupancy_snapshots.lot_id', 'occupancy_snapshots.created_at')
+Index('ix_emission_savings_lot_created', 'emission_savings.lot_id', 'emission_savings.created_at')
